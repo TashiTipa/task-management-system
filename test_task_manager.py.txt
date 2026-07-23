@@ -1,0 +1,56 @@
+import pytest
+from task_manager import TaskManager
+
+class TestTaskManager:
+    """Test suite for TaskManager class using white-box testing approach."""
+    
+    def setup_method(self):
+        """Initialize a fresh TaskManager instance before each test."""
+        self.manager = TaskManager()
+    
+    def test_create_task_success(self):
+        """Test successful task creation."""
+        task_id = self.manager.create_task("Test Task", "Test Description")
+        assert task_id == 1
+        task = self.manager.get_task(task_id)
+        assert task['title'] == "Test Task"
+        assert task['status'] == "pending"
+    
+    def test_create_task_empty_title(self):
+        """Test task creation with empty title raises appropriate exception."""
+        with pytest.raises(ValueError, match="Title and description cannot be empty"):
+            self.manager.create_task("", "Description")
+    
+    def test_get_task_nonexistent(self):
+        """Test retrieving non-existent task raises KeyError."""
+        with pytest.raises(KeyError, match="Task with ID 999 not found"):
+            self.manager.get_task(999)
+    
+    def test_update_task_status_success(self):
+        """Test successful status update."""
+        task_id = self.manager.create_task("Test Task", "Test Description")
+        result = self.manager.update_task_status(task_id, "completed")
+        assert result is True
+        task = self.manager.get_task(task_id)
+        assert task['status'] == "completed"
+    
+    def test_update_task_status_invalid(self):
+        """Test status update with invalid status raises ValueError."""
+        task_id = self.manager.create_task("Task", "Description")
+        with pytest.raises(ValueError, match="Invalid status"):
+            self.manager.update_task_status(task_id, "invalid_status")
+    
+    def test_delete_task_success(self):
+        """Test successful task deletion."""
+        task_id = self.manager.create_task("Test Task", "Test Description")
+        result = self.manager.delete_task(task_id)
+        assert result is True
+        with pytest.raises(KeyError):
+            self.manager.get_task(task_id)
+    
+    def test_get_all_tasks(self):
+        """Test retrieving all tasks."""
+        self.manager.create_task("Task 1", "Description 1")
+        self.manager.create_task("Task 2", "Description 2")
+        all_tasks = self.manager.get_all_tasks()
+        assert len(all_tasks) == 2
